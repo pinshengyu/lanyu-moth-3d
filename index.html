@@ -90,7 +90,7 @@ footer a{color:#5a4a1e}
  </ul></details>
 </section>
 </main>
-<footer>3D 模型：作者以 Blender 5.3.1 自製（moth.blend → moth.glb）。網頁使用 three.js（MIT 授權）。互動展示科技應用 W18 期末報告。</footer>
+<footer>3D 模型：作者以 Blender 5.3.1 自製（moth.blend → moth.glb）。網頁使用 three.js（MIT 授權）。互動展示科技應用 W18 期末報告。版本 v2（起始視角改為斜上方約 65°）。</footer>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from './GLTFLoader.js';
@@ -125,7 +125,7 @@ else{
   // Blender Z-up → glTF Y-up 已由匯出處理；蛾背朝上
   moth.traverse(o=>{if(o.isMesh){o.material=o.material.clone();objs[o.name]=o;}});
   const box=new THREE.Box3().setFromObject(moth),c=box.getCenter(new THREE.Vector3());moth.position.sub(c);
-  scene.add(moth);setView('side');buildList();
+  scene.add(moth);setView('start');buildList();
  },undefined,err=>{fb('模型載入失敗，請改用下方「部位清單」。','ng');$('partsBox').open=true;setStatus('模型載入失敗');});
  const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
  renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
@@ -135,11 +135,11 @@ else{
   if(hit)pick(hit.object.name);});
 }
 function setView(v){if(!camera)return;
- if(v==='top'){camera.position.set(0,7.5,0.01);}else{camera.position.set(3.5,4.2,5.2);}
+ if(v==='top'){camera.position.set(0,7.5,0.01);}else if(v==='start'){camera.position.set(0.9,6.6,2.6);}else{camera.position.set(3.5,4.2,5.2);}
  controls.target.set(0,0,0);controls.update();}
 $('vTop').onclick=()=>{setView('top');setStatus('切換為正上方俯視');};
 $('vSide').onclick=()=>{setView('side');setStatus('切換為斜側面');};
-$('vReset').onclick=()=>{setView('side');setStatus('已還原視角');};
+$('vReset').onclick=()=>{setView('start');setStatus('已還原視角');};
 
 function label(n){const o=objs[n];return (o&&o.userData&&o.userData.label_zh)||n;}
 function mark(n){const o=objs[n];if(o){o.material.emissive=HL;o.material.emissiveIntensity=1.2;}}
@@ -168,7 +168,7 @@ $('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-c]
 $('backLook').onclick=()=>{setView('top');Object.keys(objs).filter(n=>/^FW_/.test(n)).forEach(mark);fb('從正上方看：每片前翅的 4 枚黑點圍成什麼形狀？');setStatus('回到模型俯視');};
 $('restart').onclick=()=>{found.clear();stage=1;cardTries=0;Object.values(objs).forEach(o=>{o.material.emissiveIntensity=0;});
  drawCount();['s1','s2','s3'].forEach((s,i)=>$(s).className=i?'':'on');$('stage1').classList.remove('hidden');$('stage2').classList.add('hidden');$('stage3').classList.add('hidden');
- document.querySelectorAll('#cards button').forEach(x=>x.setAttribute('aria-pressed','false'));setView('side');fb('先轉動模型看看，黑點在哪裡？');setStatus('已重新開始');};
+ document.querySelectorAll('#cards button').forEach(x=>x.setAttribute('aria-pressed','false'));setView('start');fb('先轉動模型看看，黑點在哪裡？');setStatus('已重新開始');};
 function buildList(){const box=$('parts');Object.keys(objs).sort().forEach(n=>{if(/^Vein/.test(n))return;const b=document.createElement('button');b.className='ghost';b.textContent=label(n);b.onclick=()=>pick(n);box.appendChild(b);});}
 drawCount();
 </script></body></html>

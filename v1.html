@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>八點灰燈蛾：為什麼叫「八點」？｜3D 互動觀察</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Microsoft JhengHei','Noto Sans CJK TC',sans-serif;background:#f2f0ea;color:#2b2a26;line-height:1.6}
+header{background:#3d3a33;color:#fff;padding:10px 16px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:13px;opacity:.9}
+main{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;padding:12px;max-width:1200px;margin:auto}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+section{background:#fff;border-radius:12px;padding:12px}
+h2{margin:0 0 6px;font-size:17px;color:#5a4a1e}
+#view{position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#d9d6cc}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#tip{position:absolute;left:8px;bottom:8px;right:8px;background:rgba(255,255,255,.9);border-radius:8px;padding:4px 10px;font-size:14px;pointer-events:none}
+#nogl{display:none;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{min-height:44px;font-size:15px;font-weight:700;border:0;border-radius:8px;background:#5a4a1e;color:#fff;padding:6px 12px;cursor:pointer}
+button.ghost{background:#ebe6d8;color:#3d3a33}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:4px solid #e08a00;outline-offset:2px}
+.steps{display:flex;gap:6px;list-style:none;margin:0 0 8px;padding:0}
+.steps li{flex:1;text-align:center;font-size:13px;border-radius:8px;padding:4px;background:#ebe6d8}
+.steps li.on{background:#e8a400;font-weight:700}.steps li.done{background:#cfe3c2}
+.count{font-size:28px;font-weight:700;color:#5a4a1e}
+.dots{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:4px 0 8px}
+.dots span{height:14px;border-radius:7px;background:#e4e0d4}.dots span.f{background:#1b1b1b}
+.fb{border-left:6px solid #e8a400;background:#fffaf0;border-radius:6px;padding:8px 12px;margin:8px 0}
+.fb.ng{border-color:#b3261e;background:#fdecea}.fb.ok{border-color:#2e7d32;background:#eef7ec}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cards button{background:#fff;color:#2b2a26;border:3px solid #cfc8b5;padding:6px;font-weight:400}
+.cards button[aria-pressed="true"]{border-color:#e8a400}
+.cards svg{width:100%;height:auto;display:block}
+#status{font-size:14px;background:#ebe6d8;border-radius:6px;padding:4px 8px;margin-top:8px}
+details{margin-top:8px;font-size:14px}
+details ul{margin:4px 0;padding-left:18px}
+.list button{margin:3px 4px 3px 0;min-height:40px;font-size:14px}
+footer{max-width:1200px;margin:0 auto 16px;padding:0 12px;font-size:12px;color:#555}
+footer a{color:#5a4a1e}
+.hidden{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head><body>
+<header><h1>八點灰燈蛾：為什麼叫「八點」？</h1>
+<p>學習目標：觀察 3D 模型，說出「八點」指的是左右前翅各 4 枚、排成矩形的黑點，並用這個特徵從相似的前翅中認出八點灰燈蛾。</p></header>
+<main>
+<section aria-labelledby="h-view">
+ <h2 id="h-view">3D 模型（Blender 自製低面數模型）</h2>
+ <div id="view"><div id="tip">拖曳旋轉・滾輪或雙指縮放・點選部位看名稱</div></div>
+ <div id="nogl" class="fb ng">這台裝置無法顯示 3D 模型。請改用下方「部位清單」完成同樣的任務。</div>
+ <div class="bar">
+  <button class="ghost" id="vTop">正上方俯視</button>
+  <button class="ghost" id="vSide">斜側面</button>
+  <button class="ghost" id="vReset">還原視角</button>
+ </div>
+ <details id="partsBox"><summary>無法點模型？用部位清單選擇（鍵盤也可操作）</summary><div class="list" id="parts"></div></details>
+</section>
+<section aria-labelledby="h-task">
+ <h2 id="h-task">任務</h2>
+ <ol class="steps"><li id="s1" class="on">① 找線索：前翅黑點</li><li id="s2">② 用線索：認出前翅</li><li id="s3">③ 完成</li></ol>
+ <div id="stage1">
+  <p><b>第一段：</b>這隻蛾為什麼叫「八點」？轉動模型，<b>點選前翅上的黑點</b>，把 8 枚都找出來。</p>
+  <div class="count"><span id="cnt">0</span> / 8</div>
+  <div class="dots" id="dotBar" aria-hidden="true"></div>
+  <p style="margin:0;font-size:14px">左前翅 <b id="cL">0</b>/4　右前翅 <b id="cR">0</b>/4</p>
+ </div>
+ <div id="stage2" class="hidden">
+  <p><b>第二段：</b>用你剛找到的線索判斷：下面三張前翅示意卡，<b>哪一張是八點灰燈蛾</b>？</p>
+  <div class="cards" id="cards">
+   <button data-c="A" aria-pressed="false" aria-label="卡片 A">
+    <svg viewBox="0 0 120 80"><path d="M6 30 L60 10 L112 14 L116 40 L80 72 L10 52Z" fill="#cbbd98" stroke="#7a6a48"/><circle cx="52" cy="24" r="4"/><circle cx="68" cy="27" r="4"/><circle cx="52" cy="42" r="4"/><circle cx="68" cy="45" r="4"/></svg>卡片 A</button>
+   <button data-c="B" aria-pressed="false" aria-label="卡片 B">
+    <svg viewBox="0 0 120 80"><path d="M6 30 L60 10 L112 14 L116 40 L80 72 L10 52Z" fill="#e6d6d0" stroke="#7a6a48"/><path d="M20 38 L104 26" stroke="#111" stroke-width="5" stroke-linecap="round"/><path d="M30 52 L70 48" stroke="#111" stroke-width="5" stroke-linecap="round"/></svg>卡片 B</button>
+   <button data-c="C" aria-pressed="false" aria-label="卡片 C">
+    <svg viewBox="0 0 120 80"><path d="M6 30 L60 10 L112 14 L116 40 L80 72 L10 52Z" fill="#cbbd98" stroke="#7a6a48"/><circle cx="30" cy="27" r="4"/><circle cx="50" cy="21" r="4"/><circle cx="70" cy="17" r="4"/><circle cx="90" cy="16" r="4"/></svg>卡片 C</button>
+  </div>
+  <div class="bar"><button class="ghost" id="backLook">回模型再看一次（俯視）</button></div>
+ </div>
+ <div id="stage3" class="hidden">
+  <div class="fb ok"><b>完成！</b>「八點」是<b>左右前翅各 4 枚黑點、排成矩形</b>，合起來 8 枚。腹部背面也有一列黑點，但不算在「八點」裡。<br>卡片 B 的兩條黑色縱帶，是同屬的黑條灰燈蛾的前翅特徵；卡片 C 是黑點排成一列的示意卡。</div>
+  <p>想一想：如果只從側面看這隻蛾，你還數得到 8 枚嗎？</p>
+  <div class="bar"><button id="restart">重新開始</button></div>
+ </div>
+ <div id="fb" class="fb" role="status" aria-live="polite">先轉動模型看看，黑點在哪裡？</div>
+ <div id="status">狀態：第一段進行中</div>
+ <details><summary>資料來源與限制</summary><ul>
+  <li>特徵：前翅中室附近到前緣有 4 枚黑點，排成矩形，左右共 8 枚（名稱由來）；腹背橘黃色、有黑點列——見報告第 1 頁來源。</li>
+  <li>卡片 B 依同屬黑條灰燈蛾「前翅有兩條一長一短不相連的黑色縱帶」描述繪製；卡片 C 為示意干擾卡，非特定物種。</li>
+  <li>模型為低面數示意，比例、顏色與黑點大小經簡化，非精確標本。</li>
+ </ul></details>
+</section>
+</main>
+<footer>3D 模型：作者以 Blender 5.3.1 自製（moth.blend → moth.glb）。網頁使用 three.js（MIT 授權）。互動展示科技應用 W18 期末報告。</footer>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './GLTFLoader.js';
+import { OrbitControls } from './OrbitControls.js';
+const $=id=>document.getElementById(id);
+const found=new Set();let stage=1,cardTries=0;
+const HL=new THREE.Color(0xffb000);
+function setStatus(t){$('status').textContent='狀態：'+t;}
+function fb(html,cls=''){const f=$('fb');f.className='fb '+cls;f.innerHTML=html;}
+for(let i=0;i<8;i++)$('dotBar').appendChild(document.createElement('span'));
+function drawCount(){$('cnt').textContent=found.size;const L=[...found].filter(n=>n.includes('_L_')).length;$('cL').textContent=L;$('cR').textContent=found.size-L;
+ [...$('dotBar').children].forEach((s,i)=>s.className=i<found.size?'f':'');}
+
+// ---------- 3D ----------
+let scene,camera,renderer,controls,moth=null;const objs={};
+const view=$('view');
+try{
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.prepend(renderer.domElement);
+}catch(e){renderer=null;}
+if(!renderer){$('nogl').style.display='block';view.style.display='none';$('partsBox').open=true;}
+else{
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xd9d6cc);
+ camera=new THREE.PerspectiveCamera(40,4/3,0.1,100);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x887766,2.2));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(2,4,6);scene.add(dl);
+ controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=2;controls.maxDistance=14;
+ function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ new ResizeObserver(resize).observe(view);resize();
+ (function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);})();
+ new GLTFLoader().load('./moth.glb',g=>{
+  moth=g.scene;
+  // Blender Z-up → glTF Y-up 已由匯出處理；蛾背朝上
+  moth.traverse(o=>{if(o.isMesh){o.material=o.material.clone();objs[o.name]=o;}});
+  const box=new THREE.Box3().setFromObject(moth),c=box.getCenter(new THREE.Vector3());moth.position.sub(c);
+  scene.add(moth);setView('side');buildList();
+ },undefined,err=>{fb('模型載入失敗，請改用下方「部位清單」。','ng');$('partsBox').open=true;setStatus('模型載入失敗');});
+ const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
+ renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  const r=renderer.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(pt,camera);const hit=ray.intersectObjects(Object.values(objs),false)[0];
+  if(hit)pick(hit.object.name);});
+}
+function setView(v){if(!camera)return;
+ if(v==='top'){camera.position.set(0,7.5,0.01);}else{camera.position.set(3.5,4.2,5.2);}
+ controls.target.set(0,0,0);controls.update();}
+$('vTop').onclick=()=>{setView('top');setStatus('切換為正上方俯視');};
+$('vSide').onclick=()=>{setView('side');setStatus('切換為斜側面');};
+$('vReset').onclick=()=>{setView('side');setStatus('已還原視角');};
+
+function label(n){const o=objs[n];return (o&&o.userData&&o.userData.label_zh)||n;}
+function mark(n){const o=objs[n];if(o){o.material.emissive=HL;o.material.emissiveIntensity=1.2;}}
+function pick(n){
+ if(stage!==1){fb('這是「'+label(n)+'」。');return;}
+ if(/^FW_[LR]_Dot_/.test(n)){
+  if(found.has(n)){fb('「'+label(n)+'」已經找到了，換另一枚。');return;}
+  found.add(n);mark(n);drawCount();
+  const side=n.includes('_L_')?'左':'右',cnt=[...found].filter(x=>x.includes(n.includes('_L_')?'_L_':'_R_')).length;
+  let msg='✓ 找到「'+label(n)+'」。';
+  if(cnt===4)msg+='<br><b>'+side+'前翅的 4 枚都找到了：它們排成一個矩形。</b>另一邊前翅是不是也一樣？';
+  fb(msg,'ok');setStatus('已找到前翅黑點 '+found.size+'/8');
+  if(found.size===8)unlock2();return;}
+ if(/^Abdomen_Dot/.test(n)){fb('這是「'+label(n)+'」。腹部的黑點排成一直線，<b>不算</b>在「八點」裡——八點在<b>前翅</b>上。','ng');setStatus('點到腹背黑點（干擾）');return;}
+ if(/^Forewing_/.test(n)){fb('這是「'+label(n)+'」。黑點就在這片翅膀上，再點準一點。');return;}
+ fb('這是「'+label(n)+'」。八點不在這裡，看看前面那對較大的翅膀。');setStatus('點到：'+label(n));}
+function unlock2(){stage=2;$('s1').className='done';$('s2').className='on';$('stage1').classList.add('hidden');$('stage2').classList.remove('hidden');
+ fb('<b>線索：左右前翅各 4 枚黑點，排成矩形。</b>用這個線索選卡片。','ok');setStatus('第一段完成，進入第二段');}
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b||stage!==2)return;cardTries++;
+ document.querySelectorAll('#cards button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const c=b.dataset.c;
+ if(c==='A'){stage=3;$('s2').className='done';$('s3').className='done';$('stage2').classList.add('hidden');$('stage3').classList.remove('hidden');
+  fb('✓ 卡片 A：4 枚黑點排成矩形，和你在模型前翅上找到的一樣。','ok');setStatus('第二段答對（嘗試 '+cardTries+' 次），任務完成');}
+ else if(c==='B'){fb('卡片 B 是<b>兩條黑色縱帶</b>，不是黑點。回想模型：前翅上是「點」還是「條」？','ng');setStatus('選了卡片 B');}
+ else{fb('卡片 C 也有 4 枚黑點，但<b>排成一直線</b>。模型上的 4 枚是怎麼排的？可以按「回模型再看一次」。','ng');setStatus('選了卡片 C');}});
+$('backLook').onclick=()=>{setView('top');Object.keys(objs).filter(n=>/^FW_/.test(n)).forEach(mark);fb('從正上方看：每片前翅的 4 枚黑點圍成什麼形狀？');setStatus('回到模型俯視');};
+$('restart').onclick=()=>{found.clear();stage=1;cardTries=0;Object.values(objs).forEach(o=>{o.material.emissiveIntensity=0;});
+ drawCount();['s1','s2','s3'].forEach((s,i)=>$(s).className=i?'':'on');$('stage1').classList.remove('hidden');$('stage2').classList.add('hidden');$('stage3').classList.add('hidden');
+ document.querySelectorAll('#cards button').forEach(x=>x.setAttribute('aria-pressed','false'));setView('side');fb('先轉動模型看看，黑點在哪裡？');setStatus('已重新開始');};
+function buildList(){const box=$('parts');Object.keys(objs).sort().forEach(n=>{if(/^Vein/.test(n))return;const b=document.createElement('button');b.className='ghost';b.textContent=label(n);b.onclick=()=>pick(n);box.appendChild(b);});}
+drawCount();
+</script></body></html>
